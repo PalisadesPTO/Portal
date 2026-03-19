@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palisades PTO — Reimbursement Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green-50:#EAF3DE;--green-100:#C0DD97;--green-400:#639922;--green-600:#3B6D11;--green-800:#27500A;--green-900:#173404;
+    --teal-50:#E1F5EE;--teal-100:#9FE1CB;--teal-400:#1D9E75;--teal-600:#0F6E56;
+    --amber-50:#FAEEDA;--amber-100:#FAC775;--amber-400:#BA7517;--amber-600:#854F0B;
+    --coral-50:#FAECE7;--coral-100:#F5C4B3;--coral-400:#D85A30;--coral-600:#993C1D;
+    --blue-50:#E6F1FB;--blue-100:#B5D4F4;--blue-400:#378ADD;--blue-600:#185FA5;
+    --gray-50:#F1EFE8;--gray-100:#D3D1C7;--gray-200:#B4B2A9;--gray-400:#888780;--gray-600:#5F5E5A;--gray-800:#444441;--gray-900:#2C2C2A;
+  }
+  html,body { font-family:'DM Sans',sans-serif; background:#F4F2EC; color:var(--gray-900); min-height:100vh; font-size:15px; }
+  .nav { background:var(--green-800); padding:0 28px; display:flex; align-items:center; justify-content:space-between; height:58px; position:sticky; top:0; z-index:200; border-bottom:1px solid var(--green-900); }
+  .nav-brand { display:flex; align-items:center; gap:10px; }
+  .nav-logo { width:30px; height:30px; border-radius:50%; background:var(--green-100); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:var(--green-800); font-family:'DM Serif Display',serif; flex-shrink:0; }
+  .nav-title { font-family:'DM Serif Display',serif; color:var(--green-100); font-size:17px; }
+  .nav-subtitle { font-size:11px; color:var(--teal-100); opacity:0.7; letter-spacing:0.3px; }
+  .nav-tabs { display:flex; gap:3px; }
+  .nav-tab { padding:7px 15px; border-radius:7px; border:none; background:transparent; color:var(--teal-100); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; transition:background 0.15s,color 0.15s; }
+  .nav-tab:hover { background:rgba(255,255,255,0.09); }
+  .nav-tab.active { background:var(--green-100); color:var(--green-800); }
+  .view { display:none; padding:32px 24px 60px; max-width:860px; margin:0 auto; }
+  .view.active { display:block; }
+  .page-title { font-family:'DM Serif Display',serif; font-size:26px; color:var(--green-800); line-height:1.2; }
+  .page-sub { font-size:13px; color:var(--gray-600); margin-top:5px; line-height:1.6; margin-bottom:24px; }
+  .card { background:#fff; border:0.5px solid var(--gray-100); border-radius:14px; padding:22px; margin-bottom:18px; }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .card-title { font-size:13px; font-weight:600; color:var(--green-800); text-transform:uppercase; letter-spacing:0.7px; }
+  .metrics-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+  .metric-card { background:var(--gray-50); border-radius:12px; padding:16px 18px; }
+  .metric-label { font-size:11px; text-transform:uppercase; letter-spacing:0.7px; color:var(--gray-600); margin-bottom:7px; font-weight:600; }
+  .metric-value { font-size:24px; font-weight:600; line-height:1.1; }
+  .metric-sub { font-size:11px; color:var(--gray-400); margin-top:3px; }
+  .budget-labels { display:flex; justify-content:space-between; font-size:12px; color:var(--gray-600); margin-bottom:8px; }
+  .budget-track { height:10px; background:var(--gray-100); border-radius:99px; overflow:hidden; }
+  .budget-fill { height:100%; border-radius:99px; background:var(--green-400); transition:width 0.7s cubic-bezier(0.4,0,0.2,1); }
+  .budget-footnote { font-size:12px; color:var(--gray-400); margin-top:8px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:600; letter-spacing:0.3px; }
+  .badge-pending { background:var(--amber-50); color:var(--amber-600); }
+  .badge-approved { background:var(--green-50); color:var(--green-600); }
+  .badge-denied { background:var(--coral-50); color:var(--coral-600); }
+  .badge-teacher { background:var(--blue-50); color:var(--blue-600); }
+  .badge-volunteer { background:var(--teal-50); color:var(--teal-600); }
+  .request-item { display:flex; align-items:flex-start; gap:14px; padding:16px 0; border-bottom:0.5px solid var(--gray-100); }
+  .request-item:last-child { border-bottom:none; padding-bottom:0; }
+  .req-avatar { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+  .req-body { flex:1; min-width:0; }
+  .req-name { font-size:14px; font-weight:500; }
+  .req-meta { font-size:12px; color:var(--gray-600); margin-top:2px; }
+  .req-right { text-align:right; flex-shrink:0; }
+  .req-amount { font-size:16px; font-weight:600; }
+  .expense-line { background:var(--gray-50); border-radius:8px; padding:10px 12px; margin-top:8px; font-size:12px; }
+  .expense-line-header { display:flex; justify-content:space-between; font-weight:500; color:var(--gray-800); margin-bottom:3px; }
+  .expense-line-desc { color:var(--gray-600); }
+  .receipt-link { display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--teal-600); margin-top:5px; text-decoration:none; }
+  .receipt-link:hover { color:var(--teal-400); }
+  .check-info { margin-top:10px; padding:10px 12px; background:var(--blue-50); border-radius:8px; font-size:12px; color:var(--blue-600); }
+  .check-label { font-weight:600; margin-bottom:2px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 16px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; border:none; transition:opacity 0.15s,transform 0.1s; }
+  .btn:active { transform:scale(0.98); }
+  .btn-primary { background:var(--green-800); color:var(--green-100); }
+  .btn-primary:hover { background:var(--green-900); }
+  .cat-row { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:0.5px solid var(--gray-100); }
+  .cat-row:last-child { border-bottom:none; }
+  .cat-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .cat-name { flex:1; font-size:14px; }
+  .cat-bar-wrap { width:100px; }
+  .cat-bar-bg { height:5px; background:var(--gray-100); border-radius:99px; overflow:hidden; }
+  .cat-bar-fill { height:100%; border-radius:99px; }
+  .cat-pct { font-size:12px; color:var(--gray-400); min-width:32px; text-align:right; }
+  .cat-amount { font-size:14px; font-weight:500; min-width:72px; text-align:right; }
+  .tx-row { display:flex; justify-content:space-between; align-items:flex-start; padding:10px 0; border-bottom:0.5px solid var(--gray-100); font-size:13px; }
+  .tx-row:last-child { border-bottom:none; }
+  .tx-info { flex:1; min-width:0; }
+  .tx-desc { color:var(--gray-800); }
+  .tx-meta { font-size:11px; color:var(--gray-400); margin-top:2px; }
+  .tx-amount { font-weight:600; font-size:14px; padding-left:12px; flex-shrink:0; }
+  .lock-screen { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 24px; text-align:center; }
+  .lock-icon { width:56px; height:56px; border-radius:50%; background:var(--gray-50); border:0.5px solid var(--gray-100); display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
+  .lock-title { font-family:'DM Serif Display',serif; font-size:22px; color:var(--green-800); margin-bottom:6px; }
+  .lock-sub { font-size:13px; color:var(--gray-600); margin-bottom:24px; }
+  .lock-row { display:flex; gap:10px; max-width:320px; width:100%; }
+  .lock-input { flex:1; padding:11px 14px; border:0.5px solid var(--gray-200); border-radius:9px; font-family:'DM Sans',sans-serif; font-size:14px; outline:none; background:#FAFAF8; }
+  .lock-input:focus { border-color:var(--green-400); }
+  .lock-error { font-size:12px; color:var(--coral-400); margin-top:10px; display:none; }
+  .jotform-wrap { border-radius:12px; overflow:hidden; border:0.5px solid var(--gray-100); background:#fff; }
+  .jotform-wrap iframe { display:block; width:100%; border:none; }
+  .loading-row { display:flex; align-items:center; gap:10px; padding:24px 0; color:var(--gray-400); font-size:13px; }
+  .spinner { width:18px; height:18px; border:2px solid var(--gray-100); border-top-color:var(--green-400); border-radius:50%; animation:spin 0.7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .empty-state { text-align:center; padding:32px 16px; color:var(--gray-400); font-size:14px; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--gray-900); color:#fff; padding:12px 20px; border-radius:10px; font-size:13px; font-weight:500; transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); z-index:9999; white-space:nowrap; pointer-events:none; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .toast.success { background:var(--green-800); }
+  .toast.error { background:var(--coral-600); }
+  .info-banner { background:var(--blue-50); border:0.5px solid var(--blue-100); border-radius:9px; padding:11px 14px; font-size:12px; color:var(--blue-600); margin-bottom:20px; line-height:1.55; }
+  @media(max-width:580px) { .metrics-grid{grid-template-columns:1fr 1fr;} .nav-tab{padding:6px 10px;font-size:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">P</div>
+    <div>
+      <div class="nav-title">Palisades PTO</div>
+      <div class="nav-subtitle">Reimbursement Portal</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('volunteer',this)">Submit</button>
+    <button class="nav-tab" onclick="switchView('treasurer',this)">Treasurer</button>
+    <button class="nav-tab" onclick="switchView('community',this)">Community</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- VOLUNTEER -->
+<div id="view-volunteer" class="view active">
+  <div class="page-title">Submit a Reimbursement</div>
+  <p class="page-sub">Fill out the form below. You can include up to 4 expenses per request. Requests are reviewed within 5 business days.</p>
+  <div class="jotform-wrap">
+    <iframe src="https://form.jotform.com/260687414394061" title="PTO Reimbursement Form" height="920" allowtransparency="true" allow="geolocation; microphone; camera" allowfullscreen></iframe>
+  </div>
+</div>
+
+<!-- TREASURER -->
+<div id="view-treasurer" class="view">
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F5E5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+      </svg>
+    </div>
+    <div class="lock-title">Treasurer access</div>
+    <div class="lock-sub">Enter the treasurer password to continue</div>
+    <div class="lock-row">
+      <input class="lock-input" type="password" id="lock-pw" placeholder="Password" onkeydown="if(event.key==='Enter')checkPw()">
+      <button class="btn btn-primary" onclick="checkPw()">Enter</button>
+    </div>
+    <div class="lock-error" id="lock-err">Incorrect password. Try again.</div>
+  </div>
+
+  <div id="treasurer-dash" style="display:none">
+    <div class="page-title">Treasurer Dashboard</div>
+    <p class="page-sub">Live data pulled from your Google Sheet every 60 seconds. To approve or deny, update the Status column in the sheet.</p>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Annual budget</div>
+        <div class="metric-value" style="color:var(--green-800)">$135,140</div>
+        <div class="metric-sub">FY 2025–26</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Approved spend</div>
+        <div class="metric-value" style="color:var(--coral-400)" id="t-spent">—</div>
+        <div class="metric-sub" id="t-pct">loading…</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Pending review</div>
+        <div class="metric-value" style="color:var(--amber-400)" id="t-pending-count">—</div>
+        <div class="metric-sub">awaiting action</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Budget utilization</div>
+      <div class="budget-labels"><span>$0</span><span id="budget-mid">—</span><span>$135,140</span></div>
+      <div class="budget-track"><div class="budget-fill" id="budget-fill" style="width:0%"></div></div>
+      <div class="budget-footnote">$<span id="t-remaining">—</span> remaining · refreshes every 60 seconds</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Pending requests</div>
+        <span class="badge badge-pending" id="pending-badge">0</span>
+      </div>
+      <div class="info-banner">
+        Open your <a href="https://docs.google.com/spreadsheets/d/1ysVC2zZSMuzEs2XACSVC9vU9c0k65EwHhnn8bD7tzB8/edit" target="_blank" style="color:var(--blue-600);font-weight:500">Google Sheet</a> and type <strong>approved</strong> or <strong>denied</strong> in the Status column next to any request. This dashboard will reflect it within 60 seconds.
+      </div>
+      <div id="pending-list"><div class="loading-row"><div class="spinner"></div>Loading submissions…</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Approved requests</div>
+      <div id="approved-list"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMMUNITY -->
+<div id="view-community" class="view">
+  <div class="page-title">Community Budget View</div>
+  <p class="page-sub">A transparent look at how PTO funds are being invested in our school this year.</p>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-label">Total budget</div>
+      <div class="metric-value" style="color:var(--green-800)">$135,140</div>
+      <div class="metric-sub">FY 2025–26</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Approved spend</div>
+      <div class="metric-value" style="color:var(--coral-400)" id="pub-spent">—</div>
+      <div class="metric-sub" id="pub-pct">loading…</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Remaining</div>
+      <div class="metric-value" style="color:var(--green-600)" id="pub-remaining">—</div>
+      <div class="metric-sub">available to allocate</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:14px">Spending by category</div>
+    <div id="pub-categories"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:6px">Recent approved transactions</div>
+    <p style="font-size:12px;color:var(--gray-400);margin-bottom:14px">Names are anonymized to protect volunteer privacy.</p>
+    <div id="pub-transactions"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+  </div>
+</div>
+
+<script>
+const BUDGET = 135140;
+const TREASURER_PASSWORD = "palisades2025";
+const SHEET_ID = "1ysVC2zZSMuzEs2XACSVC9vU9c0k65EwHhnn8bD7tzB8";
+
+const CAT_COLORS = {
+  "Teacher Grants":"#7F77DD","Field Trips":"#1D9E75","School Enrichment":"#1D9E75",
+  "P.E. Enrichment":"#639922","Art Literacy":"#0F6E56","Library and Literacy Fund":"#0F6E56",
+  "Staff Appreciation":"#BA7517","Move-a-Thon Expenses":"#BA7517","Spirit Store Expenses":"#D85A30",
+  "PTO Discretionary Fund":"#D85A30","Hygiene and Disinfectant Supplies":"#185FA5",
+  "Marketing":"#185FA5","Hispanic Heritage Celebration":"#993C1D","Lunar New Year":"#993C1D",
+  "Back to School Events":"#639922","STEAM Night":"#185FA5","Teacher Lounge Refresh":"#BA7517",
+};
+
+const AVCOLORS = [
+  {bg:"#9FE1CB",text:"#0F6E56"},{bg:"#FAC775",text:"#854F0B"},{bg:"#F5C4B3",text:"#993C1D"},
+  {bg:"#B5D4F4",text:"#0C447C"},{bg:"#C0DD97",text:"#27500A"},{bg:"#EED4F4",text:"#5C3489"},
+];
+
+function avColor(str) {
+  let h=0; for(let i=0;i<(str||'').length;i++) h=(str||'').charCodeAt(i)+((h<<5)-h);
+  return AVCOLORS[Math.abs(h)%AVCOLORS.length];
+}
+function initials(name) {
+  const p=(name||'').trim().split(' ');
+  return p.length>=2?(p[0][0]+p[p.length-1][0]).toUpperCase():(name||'?')[0].toUpperCase();
+}
+function fmt(n) { return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function showToast(msg,type='') {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(type?' '+type:'');
+  setTimeout(()=>t.className='toast',3500);
+}
+
+window.switchView=function(name,btn) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='community') loadData(false);
+};
+
+window.checkPw=function() {
+  const val=document.getElementById('lock-pw').value;
+  const err=document.getElementById('lock-err');
+  if(val===TREASURER_PASSWORD) {
+    document.getElementById('lock-screen').style.display='none';
+    document.getElementById('treasurer-dash').style.display='block';
+    loadData(true);
+    setInterval(()=>loadData(true),60000);
+  } else {
+    err.style.display='block';
+    document.getElementById('lock-pw').value='';
+    document.getElementById('lock-pw').focus();
+  }
+};
+
+function parseCSV(text) {
+  const lines=[]; let row=[],cur='',inQ=false;
+  for(let i=0;i<text.length;i++) {
+    const ch=text[i];
+    if(ch==='"') { if(inQ&&text[i+1]==='"'){cur+='"';i++;}else inQ=!inQ; }
+    else if(ch===','&&!inQ){row.push(cur.trim());cur='';}
+    else if((ch==='\n'||ch==='\r')&&!inQ){
+      if(cur||row.length){row.push(cur.trim());lines.push(row);}
+      row=[];cur='';
+      if(ch==='\r'&&text[i+1]==='\n')i++;
+    } else cur+=ch;
+  }
+  if(cur||row.length){row.push(cur.trim());lines.push(row);}
+  return lines;
+}
+
+function toObjects(rows) {
+  if(rows.length<2) return [];
+  const h=rows[0];
+  return rows.slice(1).map(row=>{ const o={}; h.forEach((k,i)=>o[k]=row[i]||''); return o; });
+}
+
+async function loadData(isTreasurer) {
+  try {
+    const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&cachebust=${Date.now()}`;
+    const res=await fetch(url);
+    if(!res.ok) throw new Error('Sheet not accessible');
+    const text=await res.text();
+    const records=toObjects(parseCSV(text));
+
+    const submissions=records.map(r=>{
+      const expenses=[];
+      for(let i=1;i<=4;i++) {
+        const amt=parseFloat((r[`Expense ${i}: Amount Requested`]||'').replace(/[$,]/g,''));
+        if(!isNaN(amt)&&amt>0) {
+          expenses.push({
+            date:r[`Expense ${i}: Date`]||'',
+            subject:r[`Expense ${i}: Classroom/Subject`]||'General',
+            amount:amt,
+            purpose:r[`Expense ${i}: Purpose of the Expense`]||'',
+            receipt:r[`Expense ${i}: Supporting Docs Upload`]||'',
+          });
+        }
+      }
+      const total=parseFloat((r['Total Reimbursement Requested']||'').replace(/[$,]/g,''))||
+                  expenses.reduce((s,e)=>s+e.amount,0);
+      return {
+        submissionDate:r['Submission Date']||'',
+        name:r['Name']||r['Full Name']||'Unknown',
+        email:r['Email']||'',
+        type:r['Type a question']||'',
+        chairName:r['Committee Chair Name']||'',
+        total:total,
+        payableTo:r['Make check payable to']||'',
+        address:[r['Address to mail check - Street Address'],r['Address to mail check - City'],r['Address to mail check - State / Province'],r['Address to mail check - Postal / Zip Code']].filter(Boolean).join(', '),
+        comments:r['Additional Comments']||'',
+        status:(r['Status']||'').toLowerCase().trim(),
+        expenses,
+      };
+    }).filter(s=>s.total>0);
+
+    const approved=submissions.filter(s=>s.status==='approved');
+    const pending=submissions.filter(s=>s.status!=='approved'&&s.status!=='denied');
+    const totalSpent=approved.reduce((s,r)=>s+r.total,0);
+    const pct=((totalSpent/BUDGET)*100).toFixed(1);
+    const remaining=BUDGET-totalSpent;
+
+    if(isTreasurer) {
+      document.getElementById('t-spent').textContent=fmt(totalSpent);
+      document.getElementById('t-pct').textContent=pct+'% of budget';
+      document.getElementById('t-pending-count').textContent=pending.length;
+      document.getElementById('t-remaining').textContent=remaining.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+      document.getElementById('budget-mid').textContent=fmt(totalSpent)+' approved';
+      document.getElementById('budget-fill').style.width=Math.min(parseFloat(pct),100)+'%';
+      document.getElementById('pending-badge').textContent=pending.length;
+      renderList('pending-list',pending);
+      renderList('approved-list',approved);
+    } else {
+      document.getElementById('pub-spent').textContent=fmt(totalSpent);
+      document.getElementById('pub-pct').textContent=pct+'% utilized';
+      document.getElementById('pub-remaining').textContent=fmt(remaining);
+      renderCategories(approved,totalSpent);
+      renderTransactions(approved);
+    }
+  } catch(e) {
+    console.error(e);
+    const msg='Could not load data. Make sure the Google Sheet is shared as "Anyone with the link can view".';
+    if(isTreasurer) {
+      document.getElementById('pending-list').innerHTML=`<div style="color:var(--coral-400);font-size:13px;padding:12px 0">${msg}</div>`;
+    } else {
+      document.getElementById('pub-categories').innerHTML=`<div style="color:var(--coral-400);font-size:13px;padding:12px 0">${msg}</div>`;
+    }
+  }
+}
+
+function renderList(elId,items) {
+  const el=document.getElementById(elId);
+  if(!items.length){el.innerHTML='<div class="empty-state">Nothing here yet.</div>';return;}
+  el.innerHTML=items.map(r=>{
+    const av=avColor(r.name);
+    const ini=initials(r.name);
+    const typeTag=r.type.toLowerCase().includes('teacher')
+      ?'<span class="badge badge-teacher" style="margin-left:6px">Teacher</span>'
+      :r.type?'<span class="badge badge-volunteer" style="margin-left:6px">Volunteer</span>':'';
+    const statusBadge=r.status==='approved'?'<span class="badge badge-approved">Approved</span>'
+      :r.status==='denied'?'<span class="badge badge-denied">Denied</span>'
+      :'<span class="badge badge-pending">Pending</span>';
+    const expLines=r.expenses.map((e,i)=>`
+      <div class="expense-line">
+        <div class="expense-line-header"><span>Expense ${i+1} · ${e.subject}</span><span>${fmt(e.amount)}</span></div>
+        <div class="expense-line-desc">${e.purpose}</div>
+        ${e.receipt?`<a class="receipt-link" href="${e.receipt}" target="_blank">📎 View receipt</a>`:''}
+      </div>`).join('');
+    const checkInfo=r.payableTo?`<div class="check-info"><div class="check-label">Check payable to: ${r.payableTo}</div>${r.address?`<div>${r.address}</div>`:''}</div>`:'';
+    return `
+    <div class="request-item">
+      <div class="req-avatar" style="background:${av.bg};color:${av.text}">${ini}</div>
+      <div class="req-body">
+        <div class="req-name">${r.name}${typeTag}</div>
+        <div class="req-meta">Submitted ${r.submissionDate}${r.chairName?' · Chair: '+r.chairName:''}</div>
+        ${expLines}
+        ${checkInfo}
+        ${r.comments?`<div style="margin-top:8px;font-size:12px;font-style:italic;color:var(--gray-600)">"${r.comments}"</div>`:''}
+      </div>
+      <div class="req-right">
+        <div class="req-amount">${fmt(r.total)}</div>
+        <div style="margin-top:5px">${statusBadge}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCategories(approved,totalSpent) {
+  const catMap={};
+  approved.forEach(r=>{
+    if(r.expenses.length) r.expenses.forEach(e=>{ catMap[e.subject]=(catMap[e.subject]||0)+e.amount; });
+    else catMap['General']=(catMap['General']||0)+r.total;
+  });
+  const cats=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  const el=document.getElementById('pub-categories');
+  if(!cats.length){el.innerHTML='<div class="empty-state" style="padding:12px 0">No approved spending yet.</div>';return;}
+  el.innerHTML=cats.map(([name,amt])=>{
+    const pctCat=totalSpent>0?Math.round(amt/totalSpent*100):0;
+    const color=CAT_COLORS[name]||'#888780';
+    return `<div class="cat-row">
+      <div class="cat-dot" style="background:${color}"></div>
+      <div class="cat-name">${name}</div>
+      <div class="cat-bar-wrap"><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pctCat}%;background:${color}"></div></div></div>
+      <div class="cat-pct">${pctCat}%</div>
+      <div class="cat-amount">${fmt(amt)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderTransactions(approved) {
+  const el=document.getElementById('pub-transactions');
+  const recent=[...approved].reverse().slice(0,20);
+  if(!recent.length){el.innerHTML='<div class="empty-state" style="padding:12px 0">No approved transactions yet.</div>';return;}
+  el.innerHTML=recent.map(r=>`
+    <div class="tx-row">
+      <div class="tx-info">
+        <div class="tx-desc">${r.expenses.length?r.expenses.map(e=>e.purpose).join(', '):'Reimbursement'}</div>
+        <div class="tx-meta">${r.expenses.length?r.expenses[0].subject:'General'} · ${r.submissionDate}</div>
+      </div>
+      <div class="tx-amount">${fmt(r.total)}</div>
+    </div>`).join('');
+}
+
+loadData(false);
+</script>
+</body>
+</html>

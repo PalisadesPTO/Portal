@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palisades PTO — Reimbursement Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-50: #EAF3DE;
+    --green-100: #C0DD97;
+    --green-400: #639922;
+    --green-600: #3B6D11;
+    --green-800: #27500A;
+    --green-900: #173404;
+    --teal-50: #E1F5EE;
+    --teal-100: #9FE1CB;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+    --amber-50: #FAEEDA;
+    --amber-100: #FAC775;
+    --amber-400: #BA7517;
+    --amber-600: #854F0B;
+    --coral-50: #FAECE7;
+    --coral-100: #F5C4B3;
+    --coral-400: #D85A30;
+    --coral-600: #993C1D;
+    --blue-50: #E6F1FB;
+    --blue-100: #B5D4F4;
+    --blue-400: #378ADD;
+    --blue-600: #185FA5;
+    --gray-50: #F1EFE8;
+    --gray-100: #D3D1C7;
+    --gray-200: #B4B2A9;
+    --gray-400: #888780;
+    --gray-600: #5F5E5A;
+    --gray-800: #444441;
+    --gray-900: #2C2C2A;
+  }
+
+  html, body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F4F2EC;
+    color: var(--gray-900);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    background: var(--green-800);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    border-bottom: 1px solid var(--green-900);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--green-100);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: var(--green-800);
+    font-family: 'DM Serif Display', serif;
+    flex-shrink: 0;
+  }
+  .nav-title {
+    font-family: 'DM Serif Display', serif;
+    color: var(--green-100);
+    font-size: 17px;
+    letter-spacing: 0.2px;
+  }
+  .nav-subtitle {
+    font-size: 11px;
+    color: var(--teal-100);
+    opacity: 0.7;
+    letter-spacing: 0.3px;
+  }
+  .nav-tabs { display: flex; gap: 3px; }
+  .nav-tab {
+    padding: 7px 15px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--teal-100);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    letter-spacing: 0.1px;
+  }
+  .nav-tab:hover { background: rgba(255,255,255,0.09); }
+  .nav-tab.active { background: var(--green-100); color: var(--green-800); }
+
+  /* ── VIEWS ── */
+  .view { display: none; padding: 32px 24px 60px; max-width: 840px; margin: 0 auto; }
+  .view.active { display: block; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 28px; }
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--green-800);
+    line-height: 1.2;
+  }
+  .page-sub { font-size: 13px; color: var(--gray-600); margin-top: 5px; line-height: 1.6; }
+
+  /* ── CARDS ── */
+  .card {
+    background: #fff;
+    border: 0.5px solid var(--gray-100);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green-800);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 6px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 10px 13px;
+    border: 0.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--gray-900);
+    background: #FAFAF8;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--green-400);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(99,153,34,0.1);
+  }
+  .form-textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
+  .form-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-zone {
+    border: 1.5px dashed var(--green-100);
+    border-radius: 10px;
+    padding: 28px 20px;
+    text-align: center;
+    background: var(--green-50);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .upload-zone:hover { border-color: var(--green-400); background: #ddeec8; }
+  .upload-zone.has-file { border-color: var(--green-400); border-style: solid; }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-icon-wrap {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--green-100);
+    margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .upload-icon-wrap svg { width: 20px; height: 20px; }
+  .upload-text { font-size: 14px; font-weight: 500; color: var(--green-800); }
+  .upload-hint { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+  .file-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff; border: 0.5px solid var(--green-100);
+    border-radius: 8px; padding: 8px 12px; margin-top: 12px;
+  }
+  .file-pill-name { font-size: 13px; color: var(--green-800); font-weight: 500; }
+  .file-pill-size { font-size: 11px; color: var(--gray-400); }
+  .file-pill-remove {
+    background: none; border: none; cursor: pointer;
+    color: var(--gray-400); font-size: 14px; padding: 0; margin-left: 4px;
+    line-height: 1;
+  }
+  .file-pill-remove:hover { color: var(--coral-400); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 22px;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s, transform 0.1s, background 0.15s;
+    letter-spacing: 0.1px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--green-800); color: var(--green-100); }
+  .btn-primary:hover { background: var(--green-900); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-approve { background: var(--green-50); color: var(--green-800); border: 0.5px solid var(--green-100); }
+  .btn-approve:hover { background: var(--green-100); }
+  .btn-deny { background: var(--coral-50); color: var(--coral-600); border: 0.5px solid var(--coral-100); }
+  .btn-deny:hover { background: var(--coral-100); }
+  .btn-sm { padding: 6px 13px; font-size: 12px; border-radius: 7px; }
+  .btn-full { width: 100%; padding: 14px; font-size: 15px; }
+
+  /* ── METRICS GRID ── */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .metric-card {
+    background: var(--gray-50);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .metric-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--gray-600); margin-bottom: 7px; font-weight: 600;
+  }
+  .metric-value { font-size: 24px; font-weight: 600; line-height: 1.1; }
+  .metric-sub { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+
+  /* ── BUDGET BAR ── */
+  .budget-section { margin-bottom: 6px; }
+  .budget-labels {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--gray-600); margin-bottom: 8px;
+  }
+  .budget-track {
+    height: 10px; background: var(--gray-100); border-radius: 99px; overflow: hidden;
+  }
+  .budget-fill {
+    height: 100%; border-radius: 99px; background: var(--green-400);
+    transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+  }
+  .budget-footnote { font-size: 12px; color: var(--gray-400); margin-top: 8px; }
+
+  /* ── REQUEST ITEMS ── */
+  .request-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 16px 0;
+    border-bottom: 0.5px solid var(--gray-100);
+  }
+  .request-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .req-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+    letter-spacing: 0.5px;
+  }
+  .req-body { flex: 1; min-width: 0; }
+  .req-name { font-size: 14px; font-weight: 500; }
+  .req-meta { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+  .req-desc { font-size: 13px; color: var(--gray-800); margin-top: 4px; line-height: 1.45; }
+  .req-receipt-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; color: var(--teal-600); margin-top: 5px;
+    text-decoration: none; cursor: pointer;
+  }
+  .req-receipt-link:hover { color: var(--teal-400); }
+  .no-receipt { font-size: 11px; color: var(--coral-400); margin-top: 5px; }
+  .req-right { text-align: right; flex-shrink: 0; }
+  .req-amount { font-size: 16px; font-weight: 600; }
+  .req-actions { display: flex; gap: 7px; margin-top: 10px; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 99px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+  }
+  .badge-pending { background: var(--amber-50); color: var(--amber-600); }
+  .badge-approved { background: var(--green-50); color: var(--green-600); }
+  .badge-denied { background: var(--coral-50); color: var(--coral-600); }
+
+  /* ── CATEGORY ROWS (public) ── */
+  .cat-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 0; border-bottom: 0.5px solid var(--gray-100);
+  }
+  .cat-row:last-child { border-bottom: none; }
+  .cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .cat-name { flex: 1; font-size: 14px; }
+  .cat-pct { font-size: 12px; color: var(--gray-400); min-width: 32px; text-align: right; }
+  .cat-bar-wrap { width: 100px; }
+  .cat-bar-bg { height: 5px; background: var(--gray-100); border-radius: 99px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 99px; }
+  .cat-amount { font-size: 14px; font-weight: 500; min-width: 68px; text-align: right; }
+
+  /* ── TX ROWS (public) ── */
+  .tx-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 10px 0; border-bottom: 0.5px solid var(--gray-100); font-size: 13px;
+  }
+  .tx-row:last-child { border-bottom: none; }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-desc { color: var(--gray-800); }
+  .tx-meta { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+  .tx-amount { font-weight: 600; font-size: 14px; padding-left: 12px; flex-shrink: 0; }
+
+  /* ── SUCCESS ── */
+  .success-card {
+    display: none; text-align: center;
+    background: #fff; border: 0.5px solid var(--green-100);
+    border-radius: 16px; padding: 48px 32px;
+  }
+  .success-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--green-100); margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .success-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--green-800); margin-bottom: 8px; }
+  .success-msg { font-size: 14px; color: var(--gray-600); line-height: 1.6; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--gray-900); color: #fff;
+    padding: 12px 20px; border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    z-index: 9999; white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--green-800); }
+  .toast.error { background: var(--coral-600); }
+
+  /* ── LOCK SCREEN ── */
+  .lock-screen {
+    display: none; flex-direction: column; align-items: center;
+    justify-content: center; padding: 60px 24px; text-align: center;
+  }
+  .lock-screen.active { display: flex; }
+  .lock-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--gray-50); border: 0.5px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .lock-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--green-800); margin-bottom: 6px; }
+  .lock-sub { font-size: 13px; color: var(--gray-600); margin-bottom: 24px; }
+  .lock-input-wrap { display: flex; gap: 10px; max-width: 320px; width: 100%; }
+  .lock-input {
+    flex: 1; padding: 11px 14px; border: 0.5px solid var(--gray-200);
+    border-radius: 9px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    outline: none; transition: border-color 0.15s;
+    background: #FAFAF8;
+  }
+  .lock-input:focus { border-color: var(--green-400); background: #fff; }
+  .lock-error { font-size: 12px; color: var(--coral-400); margin-top: 10px; }
+
+  /* ── LOADING ── */
+  .loading-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px 0; color: var(--gray-400); font-size: 13px;
+  }
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid var(--gray-100);
+    border-top-color: var(--green-400); border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    text-align: center; padding: 32px 16px; color: var(--gray-400); font-size: 14px;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  .info-banner {
+    background: var(--blue-50); border: 0.5px solid var(--blue-100);
+    border-radius: 9px; padding: 11px 14px;
+    font-size: 12px; color: var(--blue-600);
+    margin-bottom: 20px; line-height: 1.55;
+  }
+
+  @media (max-width: 580px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .nav-tab { padding: 6px 10px; font-size: 12px; }
+    .nav-title { font-size: 15px; }
+  }
+  @media (max-width: 380px) {
+    .metrics-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">P</div>
+    <div>
+      <div class="nav-title">Palisades PTO</div>
+      <div class="nav-subtitle">Reimbursement Portal</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('volunteer', this)">Volunteer</button>
+    <button class="nav-tab" onclick="switchView('treasurer', this)">Treasurer</button>
+    <button class="nav-tab" onclick="switchView('community', this)">Community</button>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════ VOLUNTEER VIEW ═══════════════════════ -->
+<div id="view-volunteer" class="view active">
+  <div class="page-header">
+    <div class="page-title">Submit a Reimbursement</div>
+    <div class="page-sub">Fill out the form and attach your receipt. Requests are reviewed within 5 business days.</div>
+  </div>
+
+  <div class="info-banner">
+    Receipts are stored securely in Firebase Storage. Your submission goes directly to the treasurer's queue.
+  </div>
+
+  <div id="vol-form">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px">Your information</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">First name</label>
+          <input class="form-input" id="vol-first" type="text" placeholder="Sarah">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last name</label>
+          <input class="form-input" id="vol-last" type="text" placeholder="Chen">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="vol-email" type="email" placeholder="sarah@email.com">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px">Expense details</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Amount ($)</label>
+          <input class="form-input" id="vol-amount" type="number" placeholder="0.00" step="0.01" min="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="vol-category">
+            <option value="">Select category…</option>
+            <option>Classroom Supplies</option>
+            <option>Event / Field Trip</option>
+            <option>Staff Appreciation</option>
+            <option>Technology</option>
+            <option>Fundraiser Expenses</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="vol-desc" placeholder="Describe what this expense was for and how it benefits the school…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date of purchase</label>
+        <input class="form-input" id="vol-date" type="date">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Receipt upload</div>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="receipt-file" accept="image/*,.pdf" onchange="handleFile(this)">
+        <div class="upload-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#27500A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="upload-text">Click to upload receipt</div>
+        <div class="upload-hint">JPG, PNG or PDF · max 10 MB</div>
+        <div id="file-pill-wrap" style="display:none">
+          <div class="file-pill">
+            <span style="font-size:16px">📄</span>
+            <div>
+              <div class="file-pill-name" id="file-name">receipt.jpg</div>
+              <div class="file-pill-size" id="file-size">—</div>
+            </div>
+            <button class="file-pill-remove" onclick="clearFile(event)">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full" id="submit-btn" onclick="submitRequest()">
+      Submit reimbursement request →
+    </button>
+  </div>
+
+  <div class="success-card" id="vol-success">
+    <div class="success-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#27500A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <div class="success-title">Request submitted!</div>
+    <p class="success-msg">Your reimbursement has been sent to the treasurer.<br>You'll be notified once it's reviewed.</p>
+    <button class="btn btn-primary" style="margin-top:24px" onclick="resetVolForm()">Submit another request</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TREASURER VIEW ═══════════════════════ -->
+<div id="view-treasurer" class="view">
+  <!-- Lock screen -->
+  <div class="lock-screen active" id="lock-screen">
+    <div class="lock-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F5E5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+      </svg>
+    </div>
+    <div class="lock-title">Treasurer access</div>
+    <div class="lock-sub">Enter the treasurer password to continue</div>
+    <div class="lock-input-wrap">
+      <input class="lock-input" type="password" id="lock-password" placeholder="Password" onkeydown="if(event.key==='Enter')checkPassword()">
+      <button class="btn btn-primary" onclick="checkPassword()">Enter</button>
+    </div>
+    <div class="lock-error" id="lock-error" style="display:none">Incorrect password. Try again.</div>
+  </div>
+
+  <!-- Dashboard (hidden until unlocked) -->
+  <div id="treasurer-dashboard" style="display:none">
+    <div class="page-header">
+      <div class="page-title">Treasurer Dashboard</div>
+      <div class="page-sub">Review pending requests and track PTO spending in real time.</div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Annual budget</div>
+        <div class="metric-value" style="color:var(--green-800)" id="t-budget">$12,000</div>
+        <div class="metric-sub">2024–25 school year</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Approved spend</div>
+        <div class="metric-value" style="color:var(--coral-400)" id="t-spent">—</div>
+        <div class="metric-sub" id="t-pct">loading…</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Pending review</div>
+        <div class="metric-value" style="color:var(--amber-400)" id="t-pending-count">—</div>
+        <div class="metric-sub">awaiting action</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Budget utilization</div>
+      <div class="budget-section">
+        <div class="budget-labels">
+          <span>$0</span>
+          <span id="budget-mid-label">—</span>
+          <span>$12,000</span>
+        </div>
+        <div class="budget-track">
+          <div class="budget-fill" id="budget-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="budget-footnote">$<span id="t-remaining">—</span> remaining · updates as you approve requests</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Pending requests</div>
+        <span class="badge badge-pending" id="pending-badge">0</span>
+      </div>
+      <div id="pending-list"><div class="loading-row"><div class="spinner"></div> Loading requests…</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Approved history</div>
+      <div id="approved-list"><div class="loading-row"><div class="spinner"></div> Loading history…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ COMMUNITY VIEW ═══════════════════════ -->
+<div id="view-community" class="view">
+  <div class="page-header">
+    <div class="page-title">Community Budget View</div>
+    <div class="page-sub">A transparent look at how PTO funds are being invested in our school this year.</div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-label">Total budget</div>
+      <div class="metric-value" style="color:var(--green-800)">$12,000</div>
+      <div class="metric-sub">2024–25 school year</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Funds approved</div>
+      <div class="metric-value" style="color:var(--coral-400)" id="pub-spent">—</div>
+      <div class="metric-sub" id="pub-pct">loading…</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Remaining</div>
+      <div class="metric-value" style="color:var(--green-600)" id="pub-remaining">—</div>
+      <div class="metric-sub">available to allocate</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:14px">Spending by category</div>
+    <div id="pub-categories"><div class="loading-row"><div class="spinner"></div> Loading…</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:6px">Recent approved transactions</div>
+    <p style="font-size:12px;color:var(--gray-400);margin-bottom:14px">Volunteer names are anonymized to protect privacy.</p>
+    <div id="pub-transactions"><div class="loading-row"><div class="spinner"></div> Loading…</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ FIREBASE + APP LOGIC ═══════════════════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBQjyVf4y-nd-JUC0hB4KCCCqbuvPtUNe4",
+  authDomain: "palisades-pto-financial.firebaseapp.com",
+  databaseURL: "https://palisades-pto-financial-default-rtdb.firebaseio.com",
+  projectId: "palisades-pto-financial",
+  storageBucket: "palisades-pto-financial.firebasestorage.app",
+  messagingSenderId: "698033829474",
+  appId: "1:698033829474:web:4b6079dea38f270a29433b",
+  measurementId: "G-8TD95M5R7X"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+const BUDGET = 12000;
+const TREASURER_PASSWORD = "palisades2025"; // change this!
+
+const CAT_COLORS = {
+  "Classroom Supplies": "#639922",
+  "Event / Field Trip": "#1D9E75",
+  "Staff Appreciation": "#BA7517",
+  "Technology": "#185FA5",
+  "Fundraiser Expenses": "#D85A30",
+  "Other": "#888780"
+};
+
+const AVATAR_COLORS = [
+  { bg:"#9FE1CB", text:"#0F6E56" },
+  { bg:"#FAC775", text:"#854F0B" },
+  { bg:"#F5C4B3", text:"#993C1D" },
+  { bg:"#B5D4F4", text:"#0C447C" },
+  { bg:"#C0DD97", text:"#27500A" },
+  { bg:"#EED4F4", text:"#5C3489" },
+];
+
+function avatarColor(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = str.charCodeAt(i) + ((h<<5)-h);
+  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+}
+
+function initials(first, last) {
+  return ((first||'').charAt(0) + (last||'').charAt(0)).toUpperCase();
+}
+
+function formatCurrency(n) {
+  return '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function formatDate(ts) {
+  if (!ts) return '—';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+}
+
+// ── TOAST ──
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' '+type : '');
+  setTimeout(()=>{ t.className='toast'; }, 3000);
+}
+
+// ── VIEW SWITCH ──
+window.switchView = function(name, btn) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'community') loadCommunityView();
+};
+
+// ── LOCK SCREEN ──
+window.checkPassword = function() {
+  const val = document.getElementById('lock-password').value;
+  const err = document.getElementById('lock-error');
+  if (val === TREASURER_PASSWORD) {
+    document.getElementById('lock-screen').classList.remove('active');
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('treasurer-dashboard').style.display = 'block';
+    loadTreasurerDashboard();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('lock-password').value = '';
+    document.getElementById('lock-password').focus();
+  }
+};
+
+// ── FILE HANDLING ──
+window.handleFile = function(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('file-size').textContent = (file.size/1024).toFixed(0) + ' KB';
+  document.getElementById('file-pill-wrap').style.display = 'block';
+  document.getElementById('upload-zone').classList.add('has-file');
+};
+
+window.clearFile = function(e) {
+  e.stopPropagation();
+  document.getElementById('receipt-file').value = '';
+  document.getElementById('file-pill-wrap').style.display = 'none';
+  document.getElementById('upload-zone').classList.remove('has-file');
+};
+
+// ── VOLUNTEER SUBMIT ──
+window.submitRequest = async function() {
+  const first = document.getElementById('vol-first').value.trim();
+  const last  = document.getElementById('vol-last').value.trim();
+  const email = document.getElementById('vol-email').value.trim();
+  const amount = parseFloat(document.getElementById('vol-amount').value);
+  const category = document.getElementById('vol-category').value;
+  const desc  = document.getElementById('vol-desc').value.trim();
+  const date  = document.getElementById('vol-date').value;
+  const fileInput = document.getElementById('receipt-file');
+
+  if (!first || !last || !email || !amount || !category || !desc || !date) {
+    showToast('Please fill out all fields.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+
+  try {
+    let receiptURL = null;
+    let receiptName = null;
+
+    if (fileInput.files[0]) {
+      const file = fileInput.files[0];
+      const storageRef = ref(storage, `receipts/${Date.now()}_${file.name}`);
+      const snap = await uploadBytes(storageRef, file);
+      receiptURL = await getDownloadURL(snap.ref);
+      receiptName = file.name;
+    }
+
+    await addDoc(collection(db, 'requests'), {
+      firstName: first,
+      lastName: last,
+      email,
+      amount,
+      category,
+      description: desc,
+      purchaseDate: date,
+      receiptURL,
+      receiptName,
+      status: 'pending',
+      submittedAt: serverTimestamp()
+    });
+
+    document.getElementById('vol-form').style.display = 'none';
+    document.getElementById('vol-success').style.display = 'block';
+    showToast('Request submitted successfully!', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('Error submitting. Please try again.', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Submit reimbursement request →';
+  }
+};
+
+window.resetVolForm = function() {
+  ['vol-first','vol-last','vol-email','vol-amount','vol-desc','vol-date'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  document.getElementById('vol-category').value='';
+  document.getElementById('receipt-file').value='';
+  document.getElementById('file-pill-wrap').style.display='none';
+  document.getElementById('upload-zone').classList.remove('has-file');
+  document.getElementById('vol-form').style.display='block';
+  document.getElementById('vol-success').style.display='none';
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=false;
+  btn.textContent='Submit reimbursement request →';
+};
+
+// ── TREASURER DASHBOARD ──
+function loadTreasurerDashboard() {
+  const q = query(collection(db, 'requests'), orderBy('submittedAt', 'desc'));
+  onSnapshot(q, (snap) => {
+    const docs = snap.docs.map(d=>({id:d.id,...d.data()}));
+    const pending  = docs.filter(d=>d.status==='pending');
+    const approved = docs.filter(d=>d.status==='approved');
+    const totalSpent = approved.reduce((s,d)=>s+(d.amount||0), 0);
+    const pct = ((totalSpent/BUDGET)*100).toFixed(1);
+    const remaining = BUDGET - totalSpent;
+
+    document.getElementById('t-spent').textContent = formatCurrency(totalSpent);
+    document.getElementById('t-pct').textContent = pct + '% of budget';
+    document.getElementById('t-pending-count').textContent = pending.length;
+    document.getElementById('t-remaining').textContent = remaining.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+    document.getElementById('budget-mid-label').textContent = formatCurrency(totalSpent) + ' spent';
+    document.getElementById('budget-fill').style.width = Math.min(parseFloat(pct),100)+'%';
+    document.getElementById('pending-badge').textContent = pending.length;
+
+    renderPendingList(pending);
+    renderApprovedList(approved);
+  });
+}
+
+function renderPendingList(items) {
+  const el = document.getElementById('pending-list');
+  if (items.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">✓</div>All caught up — no pending requests.</div>';
+    return;
+  }
+  el.innerHTML = items.map(r => {
+    const av = avatarColor(r.firstName + r.lastName);
+    const ini = initials(r.firstName, r.lastName);
+    return `
+    <div class="request-item">
+      <div class="req-avatar" style="background:${av.bg};color:${av.text}">${ini}</div>
+      <div class="req-body">
+        <div class="req-name">${r.firstName} ${r.lastName}</div>
+        <div class="req-meta">${r.category} · ${r.purchaseDate}</div>
+        <div class="req-desc">${r.description}</div>
+        ${r.receiptURL
+          ? `<a class="req-receipt-link" href="${r.receiptURL}" target="_blank">📎 View receipt (${r.receiptName||'file'})</a>`
+          : `<div class="no-receipt">⚠ No receipt uploaded</div>`}
+        <div class="req-actions">
+          <button class="btn btn-approve btn-sm" onclick="approveRequest('${r.id}', ${r.amount})">✓ Approve</button>
+          <button class="btn btn-deny btn-sm" onclick="denyRequest('${r.id}')">✕ Deny</button>
+        </div>
+      </div>
+      <div class="req-right">
+        <div class="req-amount">${formatCurrency(r.amount)}</div>
+        <div style="margin-top:5px"><span class="badge badge-pending">Pending</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderApprovedList(items) {
+  const el = document.getElementById('approved-list');
+  if (items.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="padding:16px 0;font-size:13px;color:var(--gray-400)">No approved requests yet.</div>';
+    return;
+  }
+  el.innerHTML = items.map(r => {
+    const av = avatarColor(r.firstName + r.lastName);
+    const ini = initials(r.firstName, r.lastName);
+    return `
+    <div class="request-item">
+      <div class="req-avatar" style="background:${av.bg};color:${av.text}">${ini}</div>
+      <div class="req-body">
+        <div class="req-name">${r.firstName} ${r.lastName}</div>
+        <div class="req-meta">${r.category} · ${formatDate(r.approvedAt)}</div>
+        <div class="req-desc">${r.description}</div>
+        ${r.receiptURL ? `<a class="req-receipt-link" href="${r.receiptURL}" target="_blank">📎 View receipt</a>` : ''}
+      </div>
+      <div class="req-right">
+        <div class="req-amount">${formatCurrency(r.amount)}</div>
+        <div style="margin-top:5px"><span class="badge badge-approved">Approved</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.approveRequest = async function(id, amount) {
+  try {
+    await updateDoc(doc(db, 'requests', id), {
+      status: 'approved',
+      approvedAt: serverTimestamp()
+    });
+    showToast(formatCurrency(amount) + ' request approved', 'success');
+  } catch(e) {
+    showToast('Error updating request.', 'error');
+  }
+};
+
+window.denyRequest = async function(id) {
+  if (!confirm('Deny this request? This cannot be undone.')) return;
+  try {
+    await updateDoc(doc(db, 'requests', id), {
+      status: 'denied',
+      deniedAt: serverTimestamp()
+    });
+    showToast('Request denied.', '');
+  } catch(e) {
+    showToast('Error updating request.', 'error');
+  }
+};
+
+// ── COMMUNITY VIEW ──
+async function loadCommunityView() {
+  try {
+    const snap = await getDocs(query(collection(db, 'requests'), orderBy('approvedAt','desc')));
+    const all = snap.docs.map(d=>d.data());
+    const approved = all.filter(d=>d.status==='approved');
+    const totalSpent = approved.reduce((s,d)=>s+(d.amount||0),0);
+    const remaining = BUDGET - totalSpent;
+    const pct = ((totalSpent/BUDGET)*100).toFixed(0);
+
+    document.getElementById('pub-spent').textContent = formatCurrency(totalSpent);
+    document.getElementById('pub-pct').textContent = pct + '% utilized';
+    document.getElementById('pub-remaining').textContent = formatCurrency(remaining);
+
+    // Categories
+    const catMap = {};
+    approved.forEach(r => {
+      catMap[r.category] = (catMap[r.category]||0) + r.amount;
+    });
+    const cats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+    const catEl = document.getElementById('pub-categories');
+    if (cats.length === 0) {
+      catEl.innerHTML = '<div class="empty-state" style="padding:12px 0">No approved spending yet.</div>';
+    } else {
+      catEl.innerHTML = cats.map(([name, amt]) => {
+        const pctCat = totalSpent > 0 ? Math.round(amt/totalSpent*100) : 0;
+        const color = CAT_COLORS[name] || '#888780';
+        return `
+        <div class="cat-row">
+          <div class="cat-dot" style="background:${color}"></div>
+          <div class="cat-name">${name}</div>
+          <div class="cat-bar-wrap">
+            <div class="cat-bar-bg">
+              <div class="cat-bar-fill" style="width:${pctCat}%;background:${color}"></div>
+            </div>
+          </div>
+          <div class="cat-pct">${pctCat}%</div>
+          <div class="cat-amount">${formatCurrency(amt)}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // Transactions
+    const txEl = document.getElementById('pub-transactions');
+    const recent = approved.slice(0, 20);
+    if (recent.length === 0) {
+      txEl.innerHTML = '<div class="empty-state" style="padding:12px 0">No transactions yet.</div>';
+    } else {
+      txEl.innerHTML = recent.map(r => `
+        <div class="tx-row">
+          <div class="tx-info">
+            <div class="tx-desc">${r.description}</div>
+            <div class="tx-meta">${r.category} · ${formatDate(r.approvedAt)}</div>
+          </div>
+          <div class="tx-amount">${formatCurrency(r.amount)}</div>
+        </div>`).join('');
+    }
+  } catch(e) {
+    console.error(e);
+    document.getElementById('pub-categories').innerHTML = '<div style="color:var(--coral-400);font-size:13px;padding:12px 0">Error loading data. Check Firebase rules.</div>';
+  }
+}
+
+// Load community view on page load (it's public)
+loadCommunityView();
+</script>
+</body>
+</html>
